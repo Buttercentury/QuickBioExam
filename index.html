@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สอบแล็บกริ๊ง ชีววิทยา 🔔</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Itim&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFDE97;         /* พื้นหลังพีช */
+    --bg2:#FFEBFE;        /* ชมพูอ่อน */
+    --card:#F6FFEA;       /* ครีม */
+    --purple:#9D96FF;     /* ม่วง */
+    --green:#BEDA63;      /* เขียว */
+    --blue:#61C4DB;       /* ฟ้า */
+    --gold:#FBC75A;       /* เหลืองทอง */
+    --coral:#FA855A;      /* ส้มปะการัง */
+    --ink:#4a4a55;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;min-height:100%;}
+  body{
+    font-family:'Mali',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, #FFEBFE 0 9px, transparent 10px),
+      radial-gradient(circle at 88% 12%, #BEDA63 0 8px, transparent 9px),
+      radial-gradient(circle at 78% 86%, #61C4DB 0 8px, transparent 9px),
+      radial-gradient(circle at 22% 90%, #FBC75A 0 8px, transparent 9px),
+      linear-gradient(135deg,#FFDE97 0%,#FFE9BC 55%,#FFEBFE 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .screen{display:none;width:100%;max-width:760px;animation:pop .35s ease;}
+  .screen.active{display:block;}
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px);}to{opacity:1;transform:none;}}
+
+  /* สมุดสไตล์น่ารัก */
+  .notebook{
+    position:relative;
+    background:var(--card);
+    border-radius:30px;
+    padding:38px 34px 40px 60px;
+    box-shadow:0 12px 0 #e7c06a, 0 20px 40px rgba(0,0,0,.18);
+    border:4px solid #fff;
+  }
+  /* ห่วงสมุด */
+  .rings{position:absolute;left:14px;top:34px;bottom:34px;width:26px;display:flex;flex-direction:column;justify-content:space-around;}
+  .rings span{display:block;width:26px;height:16px;border:4px solid #8a8a95;border-right:none;border-radius:14px 0 0 14px;background:transparent;}
+
+  .title{
+    font-family:'Mali',sans-serif;font-weight:700;
+    background:var(--purple);color:#fff;
+    display:inline-block;padding:8px 26px;border-radius:16px;
+    box-shadow:0 5px 0 #6f66e0;font-size:1.5rem;
+    transform:rotate(-1.5deg);margin-bottom:6px;
+  }
+  .subtitle{font-size:1rem;color:#7a7488;margin:4px 0 22px;}
+
+  /* หน้าเริ่ม */
+  .brand{text-align:center;margin-bottom:8px;}
+  .brand .emoji{font-size:3rem;display:block;line-height:1;margin-bottom:4px;animation:wiggle 2.2s ease-in-out infinite;}
+  @keyframes wiggle{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);}}
+  .field{margin:16px 0;}
+  .field label{display:block;font-weight:600;margin-bottom:6px;font-size:1.05rem;color:#6a5fb8;}
+  .field input, .field select{
+    width:100%;font-family:'Mali',sans-serif;font-size:1.1rem;color:var(--ink);
+    padding:12px 16px;border:3px solid var(--gold);border-radius:16px;background:#fff;outline:none;
+    transition:.15s;
+  }
+  .field input:focus, .field select:focus{border-color:var(--coral);box-shadow:0 0 0 4px #fbc75a55;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;}
+  .row .field{flex:1;min-width:130px;}
+
+  .btn{
+    font-family:'Mali',sans-serif;font-weight:700;cursor:pointer;border:none;
+    color:#fff;font-size:1.25rem;padding:14px 34px;border-radius:20px;
+    transition:transform .1s, box-shadow .1s;user-select:none;
+  }
+  .btn:active{transform:translateY(4px);}
+  .btn-start{background:var(--coral);box-shadow:0 6px 0 #d9633b;width:100%;margin-top:14px;}
+  .btn-green{background:var(--green);box-shadow:0 6px 0 #98b446;color:#4a5a1e;}
+  .btn-blue{background:var(--blue);box-shadow:0 6px 0 #3f9db4;}
+  .btn-gold{background:var(--gold);box-shadow:0 6px 0 #d6a132;color:#7a5410;}
+  .btn-purple{background:var(--purple);box-shadow:0 6px 0 #6f66e0;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  .hint{font-size:.92rem;color:#9a94a8;text-align:center;margin-top:14px;line-height:1.5;}
+
+  /* หน้าข้อสอบ */
+  .quizbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+  .qcount{background:var(--purple);color:#fff;font-weight:700;padding:6px 18px;border-radius:14px;font-size:1.05rem;box-shadow:0 4px 0 #6f66e0;}
+  .studentchip{background:var(--bg2);color:#8a6b9a;padding:6px 16px;border-radius:14px;font-size:.95rem;font-weight:600;}
+
+  .timerwrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 20px;}
+  .timerbox{position:relative;width:120px;height:120px;}
+  .timerbox svg{transform:rotate(-90deg);}
+  .timertext{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'Itim',cursive;font-size:2.6rem;font-weight:700;color:var(--coral);
+  }
+  .timertext small{font-size:.85rem;color:#9a94a8;font-weight:400;margin-top:-6px;}
+
+  .qbox{
+    background:var(--green);color:#39471a;font-weight:700;font-size:1.35rem;
+    padding:18px 22px;border-radius:20px;margin-bottom:18px;line-height:1.5;
+    box-shadow:0 5px 0 #9fbb4c;
+  }
+  .qbox .qno{color:#6f7d3a;font-size:1rem;display:block;margin-bottom:4px;}
+  .choice{
+    display:flex;align-items:center;gap:14px;padding:13px 18px;border-radius:16px;margin-bottom:11px;
+    font-size:1.15rem;line-height:1.45;
+  }
+  .choice:nth-child(odd){background:var(--blue);color:#0e4553;}
+  .choice:nth-child(even){background:var(--gold);color:#6b4a12;}
+  .choice .cnum{
+    flex:none;width:38px;height:38px;border-radius:50%;background:var(--purple);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;
+    box-shadow:0 3px 0 #6f66e0;
+  }
+  .paper-note{text-align:center;color:#9a94a8;font-size:.95rem;margin-top:8px;}
+
+  /* หน้าถามเฉลย */
+  .ask{text-align:center;}
+  .ask .emoji{font-size:3.4rem;display:block;margin-bottom:8px;}
+  .ask h2{font-size:1.6rem;color:#6a5fb8;margin:10px 0 4px;}
+  .yn{display:flex;gap:18px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
+  .yn .btn{min-width:150px;}
+
+  /* หน้าเฉลย */
+  .ansgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin:18px 0;}
+  .anscell{
+    background:#fff;border:3px solid var(--blue);border-radius:14px;padding:8px 4px;text-align:center;
+  }
+  .anscell .no{font-size:.85rem;color:#9a94a8;}
+  .anscell .val{font-size:1.5rem;font-weight:700;color:var(--coral);font-family:'Itim',cursive;}
+  .note-key{background:var(--bg2);color:#8a6b9a;padding:10px 16px;border-radius:14px;text-align:center;font-weight:600;margin-bottom:6px;}
+
+  @media(max-width:520px){
+    .notebook{padding:30px 20px 34px 48px;}
+    .title{font-size:1.25rem;}
+    .qbox{font-size:1.15rem;}
+    .choice{font-size:1.02rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== หน้าเริ่ม ========== -->
+<div class="screen active" id="screen-start">
+  <div class="notebook">
+    <div class="rings"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="brand">
+      <span class="emoji">🔔</span>
+      <div class="title">สอบแล็บกริ๊ง ชีววิทยา</div>
+      <div class="subtitle">สอบกลางภาค เทอม 1 (ครึ่งแรก) · 40 ข้อ · ข้อละ 30 วินาที</div>
+    </div>
+
+    <div class="field">
+      <label>ชื่อ - นามสกุล</label>
+      <input type="text" id="in-name" placeholder="พิมพ์ชื่อของหนู 🐣" autocomplete="off">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>ชั้น</label>
+        <input type="text" id="in-class" placeholder="เช่น ม.4/1" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>เลขที่</label>
+        <input type="text" id="in-no" placeholder="เช่น 12" autocomplete="off" inputmode="numeric">
+      </div>
+    </div>
+
+    <button class="btn btn-start" id="btn-start">เริ่มทำข้อสอบ 🚀</button>
+    <div class="hint">
+      💡 เมื่อกดเริ่ม จะแสดงคำถามและตัวเลือกทีละข้อ<br>
+      หมดเวลา 30 วินาที จะมีเสียงกริ่ง 2 ครั้ง แล้วขึ้นข้อใหม่อัตโนมัติ<br>
+      ✍️ ให้ตอบลงในกระดาษคำตอบเท่านั้น
+    </div>
+  </div>
+</div>
+
+<!-- ========== หน้าข้อสอบ ========== -->
+<div class="screen" id="screen-quiz">
+  <div class="notebook">
+    <div class="rings"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="quizbar">
+      <span class="qcount" id="qcount">ข้อ 1 / 40</span>
+      <span class="studentchip" id="studentchip">—</span>
+    </div>
+
+    <div class="timerwrap">
+      <div class="timerbox">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-width="12"/>
+          <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#FA855A" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timertext"><span id="tsec">30</span><small>วินาที</small></div>
+      </div>
+    </div>
+
+    <div class="qbox" id="qbox"><span class="qno" id="qno"></span><span id="qtext"></span></div>
+    <div id="choices"></div>
+    <div class="paper-note">✍️ ตอบลงกระดาษคำตอบ · เดี๋ยวกริ่งดังแล้วเปลี่ยนข้อเอง</div>
+  </div>
+</div>
+
+<!-- ========== หน้าถามดูเฉลย ========== -->
+<div class="screen" id="screen-ask">
+  <div class="notebook">
+    <div class="rings"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="ask">
+      <span class="emoji">🎉</span>
+      <div class="title">ทำข้อสอบครบแล้ว!</div>
+      <h2>ท่านต้องการดูเฉลยข้อสอบหรือไม่?</h2>
+      <p style="color:#9a94a8;">เลือก Yes เพื่อดูเฉลย · เลือก No เพื่อกลับหน้าแรก</p>
+      <div class="yn">
+        <button class="btn btn-green" id="btn-yes">Yes ✅ ดูเฉลย</button>
+        <button class="btn btn-blue" id="btn-no">No ❌ กลับหน้าแรก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== หน้าเฉลย ========== -->
+<div class="screen" id="screen-key">
+  <div class="notebook">
+    <div class="rings"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div style="text-align:center;">
+      <div class="title">เฉลยข้อสอบ 📝</div>
+    </div>
+    <div class="note-key">แต่ละตัวเลือก (1–5) เป็นคำตอบที่ถูกอย่างละ 8 ข้อ</div>
+    <div class="ansgrid" id="ansgrid"></div>
+    <button class="btn btn-purple" id="btn-home" style="width:100%;margin-top:8px;">🏠 กลับหน้าแรก</button>
+  </div>
+</div>
+
+<script>
+/* ---------- ข้อมูลข้อสอบ 40 ข้อ ---------- */
+const QUESTIONS = [
+ {q:"ข้อใด ถูกต้องเกี่ยวกับวิชา ชีววิทยา",c:["เป็นวิชาที่ศึกษาเพียงแค่องค์ประกอบของสิ่งมีชีวิต","คำว่า ชีววิทยา มาจากคำว่า ชีวิต และ วิชา","คำว่า Biology มีรากศัพท์มาจากภาษาละติน","คำว่า Biology มาจากคำว่า Bios และ Logos","ชีววิทยาเป็นวิชาที่ตายแล้ว เนื่องจากโลกได้ค้นพบทุกอย่างเกี่ยวกับสิ่งมีชีวิตแล้ว"]},
+ {q:"กระบวนการหายใจระดับเซลล์จัดเป็นเมแทบอลิซึมแบบใด",c:["แอแนบอลิซึม ดูดพลังงาน","แคแทบอลิซึม คายพลังงาน","แอแนบอลิซึม คายพลังงาน","แคแทบอลิซึม ดูดพลังงาน","ผิดทุกข้อ"]},
+ {q:"ดาวทะเลและพลานาเรีย สืบพันธุ์แบบไม่อาศัยเพศด้วยวิธีใด",c:["การแตกหน่อ","การแบ่งตัว","การงอกใหม่","การสร้างสปอร์","การปฏิสนธิภายใน"]},
+ {q:"พารามีเซียมใช้โครงสร้างใดขับน้ำส่วนเกินออกจากเซลล์",c:["nasal salt gland","ต่อมน้ำตา","เหงือก","contractile vacuole","ไต"]},
+ {q:"การจัดระบบของสิ่งมีชีวิตจากเล็กไปใหญ่ ข้อใดถูกต้อง",c:["อะตอม - โมเลกุล - เซลล์ - เนื้อเยื่อ","เซลล์ - อะตอม - โมเลกุล - เนื้อเยื่อ","โมเลกุล - อะตอม - เนื้อเยื่อ - เซลล์","เซลล์ - เนื้อเยื่อ - อะตอม - อวัยวะ","อะตอม - เซลล์ - โมเลกุล - เนื้อเยื่อ"]},
+ {q:"การเขียนชื่อวิทยาศาสตร์ต้องใช้ภาษาใด",c:["ละติน","อังกฤษ","กรีก","ไทย","สเปน"]},
+ {q:"ตัวแปรที่เปลี่ยนแปลงตามตัวแปรต้น เรียกว่าอะไร",c:["ตัวแปรอิสระ","ตัวแปรต้น","ตัวแปรตาม","ตัวแปรควบคุม","ตัวแปรคงที่"]},
+ {q:"วิชาที่ศึกษาเกี่ยวกับแมลง คือข้อใด",c:["Zoology","Ecology","Botany","Cytology","Entomology"]},
+ {q:"หมู่ฟังก์ชันที่เป็นกรดอินทรีย์ พบในกรดแอมิโนและกรดไขมัน คือข้อใด",c:["หมู่ไฮดรอกซิล","หมู่ซัลไฮดริล","หมู่แอมิโน","หมู่ฟอสเฟต","หมู่คาร์บอกซิล"]},
+ {q:"หมู่ฟังก์ชันที่พบใน DNA, RNA และ phospholipid คือข้อใด",c:["หมู่แอมิโน","หมู่คาร์บอนิล","หมู่ไฮดรอกซิล","หมู่ฟอสเฟต","หมู่คาร์บอกซิล"]},
+ {q:"สารชีวโมเลกุลชนิดใดที่ไม่จัดเป็นพอลิเมอร์",c:["โปรตีน","คาร์โบไฮเดรต","กรดนิวคลีอิก","ลิพิด","พอลิแซ็กคาไรด์"]},
+ {q:"น้ำตาลโมเลกุลเดี่ยวชนิดใดที่มีรสหวานที่สุด",c:["ฟรักโทส","กลูโคส","กาแล็กโทส","ไรโบส","ไรบูโลส"]},
+ {q:"ซูโครส (น้ำตาลทราย) เกิดจากน้ำตาลโมเลกุลเดี่ยวคู่ใด",c:["กลูโคส + ฟรักโทส","กลูโคส + กาแล็กโทส","กลูโคส + กลูโคส","ฟรักโทส + กาแล็กโทส","กลูโคส + ไรโบส"]},
+ {q:"พอลิแซ็กคาไรด์ที่เก็บสะสมพลังงานในตับและกล้ามเนื้อของสัตว์ คือข้อใด",c:["แป้ง","เซลลูโลส","ไกลโคเจน","ไคทิน","เพกทิน"]},
+ {q:"พันธะที่เชื่อมน้ำตาลโมเลกุลเดี่ยวเข้าด้วยกัน คือข้อใด",c:["พันธะเพปไทด์","พันธะเอสเทอร์","พันธะฟอสโฟไดเอสเทอร์","พันธะไฮโดรเจน","พันธะไกลโคซิดิก"]},
+ {q:"น้ำตาลชนิดใดเป็นองค์ประกอบของ RNA",c:["ดีออกซีไรโบส","กลูโคส","กาแล็กโทส","ฟรักโทส","ไรโบส"]},
+ {q:"หน่วยย่อย (monomer) ของโปรตีน คือข้อใด",c:["นิวคลีโอไทด์","กรดแอมิโน","มอนอแซ็กคาไรด์","กรดไขมัน","กลีเซอรอล"]},
+ {q:"พันธะที่เชื่อมกรดแอมิโนเข้าด้วยกัน คือข้อใด",c:["พันธะไกลโคซิดิก","พันธะเอสเทอร์","พันธะเพปไทด์","พันธะไฮโดรเจน","พันธะฟอสโฟไดเอสเทอร์"]},
+ {q:"โครงสร้างทุติยภูมิของโปรตีน (alpha-helix / beta-sheet) เกิดจากพันธะใด",c:["พันธะเพปไทด์","แรงแวนเดอร์วาลส์","พันธะไดซัลไฟด์","พันธะไกลโคซิดิก","พันธะไฮโดรเจน"]},
+ {q:"กรดแอมิโนที่ร่างกายสังเคราะห์เองไม่ได้ ต้องได้รับจากอาหาร เรียกว่าอะไร",c:["กรดแอมิโนที่จำเป็น","กรดแอมิโนที่ไม่จำเป็น","กรดแอมิโนอิสระ","กรดแอมิโนสะสม","กรดแอมิโนโครงสร้าง"]},
+ {q:"โปรตีนประเภทใดทำหน้าที่เกี่ยวกับภูมิคุ้มกัน เช่น แอนติบอดี",c:["โปรตีนลำเลียง","เอนไซม์","โปรตีนโครงสร้าง","โปรตีนเกี่ยวกับภูมิคุ้มกัน","โปรตีนตัวรับ"]},
+ {q:"โปรตีน 1 กรัม ให้พลังงานกี่กิโลแคลอรี",c:["2 kcal","4 kcal","7 kcal","9 kcal","12 kcal"]},
+ {q:"โครงสร้างโปรตีนระดับใดที่เกิดจากหน่วยตติยภูมิหลายหน่วยมารวมเป็นโมเลกุลเดียว",c:["ปฐมภูมิ","ทุติยภูมิ","ตติยภูมิ","จตุรภูมิ","พหุภูมิ"]},
+ {q:"ธาตุหลักที่เป็นองค์ประกอบของโปรตีน คือข้อใด",c:["C H O","C H O N P","C H O P","C H N P","C H O N"]},
+ {q:"ลิพิด 1 กรัม ให้พลังงานกี่กิโลแคลอรี",c:["4 kcal","5 kcal","7 kcal","9 kcal","11 kcal"]},
+ {q:"กรดไขมันอิ่มตัวที่อุณหภูมิห้อง มีสถานะเป็นอย่างไร",c:["ของแข็ง","ของเหลว","แก๊ส","กึ่งของเหลว","ผลึกใส"]},
+ {q:"ไตรกลีเซอไรด์ประกอบด้วยกลีเซอรอล 1 โมเลกุล และกรดไขมันกี่โมเลกุล",c:["1 โมเลกุล","2 โมเลกุล","6 โมเลกุล","4 โมเลกุล","3 โมเลกุล"]},
+ {q:"ลิพิดชนิดใดเป็นองค์ประกอบหลักของเยื่อหุ้มเซลล์",c:["ไตรกลีเซอไรด์","ฟอสโฟลิพิด","ไข (wax)","กรดไขมันอิ่มตัว","คอเลสเตอรอลอิสระ"]},
+ {q:"ไลโปโปรตีนชนิดใดพาคอเลสเตอรอลส่วนเกินไปทำลายที่ตับ (ไขมันดี)",c:["LDL","ไคโลไมครอน","VLDL","ไตรกลีเซอไรด์","HDL"]},
+ {q:"สเตอรอยด์ชนิดใดเป็นฮอร์โมนเพศชาย",c:["Cholesterol","Estrogen","Testosterone","Glycolipid","Glycoprotein"]},
+ {q:"การดูดซึมวิตามินกลุ่มใดต้องอาศัยไขมัน",c:["A D E K","B C","B1 B2 B6","C K","B12 C"]},
+ {q:"ไข (wax) พบได้ในข้อใด",c:["น้ำมันมะกอก","เยื่อหุ้มเซลล์","ขี้ผึ้ง ผิวผลไม้ ขนนก","น้ำนม","กระแสเลือด"]},
+ {q:"หน่วยย่อย (monomer) ของกรดนิวคลีอิก คือข้อใด",c:["กรดแอมิโน","นิวคลีโอไทด์","มอนอแซ็กคาไรด์","กรดไขมัน","เพปไทด์"]},
+ {q:"นิวคลีโอไทด์ 1 หน่วย ประกอบด้วยส่วนใดบ้าง",c:["เบส + กรดไขมัน + ฟอสเฟต","เบส + น้ำตาลเฮกโซส + ฟอสเฟต","กลีเซอรอล + เบส + ฟอสเฟต","กรดแอมิโน + น้ำตาล + ฟอสเฟต","น้ำตาลเพนโทส + เบสไนโตรเจน + หมู่ฟอสเฟต"]},
+ {q:"เบสชนิดใดพบใน DNA แต่ไม่พบใน RNA",c:["Adenine","Guanine","Cytosine","Thymine","Uracil"]},
+ {q:"ใน DNA เบส Adenine (A) จับคู่กับเบสใด",c:["Guanine","Cytosine","Thymine","Uracil","Adenine"]},
+ {q:"น้ำตาลที่เป็นองค์ประกอบของ DNA คือข้อใด",c:["ดีออกซีไรโบส","ไรโบส","กลูโคส","ฟรักโทส","กาแล็กโทส"]},
+ {q:"ทฤษฎีที่ active site ของเอนไซม์ปรับรูปร่างให้จับกับสารตั้งต้นได้พอดี คือข้อใด",c:["Lock and key model","Induced fit model","Competitive model","Noncompetitive model","E-S complex model"]},
+ {q:"Coenzyme ที่ทำงานร่วมกับเอนไซม์ เป็นสารประเภทใด",c:["ไอออนโลหะ","วิตามิน","กรดไขมัน","น้ำตาล","กรดนิวคลีอิก"]},
+ {q:"สารในข้อใด เมื่อทำปฏิกิริยากับสารละลายเบเนดิกต์ จะเกิดเป็นตะกอนอิฐสีส้มแดง",c:["น้ำแป้งต้มสุก","สารละลายน้ำตาลกลูโคส","ไข่ขาว","น้ำนมวัว","น้ำมันพืช"]}
+];
+const ANSWERS = [4,2,3,4,1,1,3,5,5,4, 4,1,1,3,5,5,2,3,5,1, 4,2,4,5,4,1,5,2,5,3, 1,3,2,5,4,3,1,2,2,2];
+
+const SECONDS = 30;            // เวลาต่อข้อ
+const RING_LEN = 2*Math.PI*52; // เส้นรอบวงของวงกลมจับเวลา
+
+/* ---------- ตัวแปรสถานะ ---------- */
+let current = 0, remaining = SECONDS, timerId = null, audioCtx = null;
+
+/* ---------- เสียงกริ่ง (Web Audio) ---------- */
+function ensureAudio(){
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+}
+function ringOnce(startAt){
+  if(!audioCtx) return;
+  // จำลองเสียงกริ่งด้วยความถี่ผสม + เสียงจางลง
+  const freqs = [880, 1320, 1760];
+  freqs.forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, startAt);
+    g.gain.exponentialRampToValueAtTime(0.35/(i+1), startAt+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, startAt+0.9);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(startAt); o.stop(startAt+0.95);
+  });
+}
+function ringTwice(){
+  ensureAudio();
+  if(!audioCtx) return;
+  const t = audioCtx.currentTime;
+  ringOnce(t);        // กริ่งครั้งที่ 1
+  ringOnce(t + 0.55); // กริ่งครั้งที่ 2
+}
+
+/* ---------- สลับหน้าจอ ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ---------- แสดงข้อสอบ ---------- */
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  document.getElementById('qcount').textContent = `ข้อ ${current+1} / ${QUESTIONS.length}`;
+  document.getElementById('qno').textContent = `ข้อที่ ${current+1}`;
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('choices');
+  box.innerHTML = '';
+  item.c.forEach((choice,i)=>{
+    const div = document.createElement('div');
+    div.className = 'choice';
+    div.innerHTML = `<span class="cnum">${i+1}</span><span>${choice}</span>`;
+    box.appendChild(div);
+  });
+}
+
+/* ---------- นาฬิกาจับเวลา ---------- */
+function updateTimerUI(){
+  document.getElementById('tsec').textContent = remaining;
+  const offset = RING_LEN * (1 - remaining/SECONDS);
+  const ring = document.getElementById('ring');
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = remaining<=5 ? '#e0403a' : (remaining<=10 ? '#FA855A' : '#61C4DB');
+}
+function startTimer(){
+  remaining = SECONDS;
+  updateTimerUI();
+  clearInterval(timerId);
+  timerId = setInterval(()=>{
+    remaining--;
+    updateTimerUI();
+    if(remaining <= 0){
+      clearInterval(timerId);
+      timeUp();
+    }
+  }, 1000);
+}
+function timeUp(){
+  ringTwice();                 // เสียงกริ่ง 2 ครั้ง
+  setTimeout(()=>{
+    current++;
+    if(current < QUESTIONS.length){
+      renderQuestion();
+      startTimer();
+    }else{
+      show('screen-ask');      // ทำครบแล้ว -> ถามดูเฉลย
+    }
+  }, 1400);                    // เว้นให้เสียงกริ่งดังจบก่อนเปลี่ยนข้อ
+}
+
+/* ---------- หน้าเฉลย ---------- */
+function renderKey(){
+  const grid = document.getElementById('ansgrid');
+  grid.innerHTML = '';
+  ANSWERS.forEach((a,i)=>{
+    const cell = document.createElement('div');
+    cell.className = 'anscell';
+    cell.innerHTML = `<div class="no">ข้อ ${i+1}</div><div class="val">${a}</div>`;
+    grid.appendChild(cell);
+  });
+}
+
+/* ---------- เหตุการณ์ ---------- */
+document.getElementById('btn-start').addEventListener('click', ()=>{
+  const name = document.getElementById('in-name').value.trim();
+  const cls  = document.getElementById('in-class').value.trim();
+  const no   = document.getElementById('in-no').value.trim();
+  if(!name || !cls || !no){
+    alert('กรุณากรอกชื่อ ชั้น และเลขที่ ให้ครบก่อนเริ่มนะคะ 🐣');
+    return;
+  }
+  ensureAudio();  // ปลดล็อกเสียงจากการกดปุ่มของผู้ใช้
+  document.getElementById('studentchip').textContent = `${name} · ${cls} · เลขที่ ${no}`;
+  current = 0;
+  show('screen-quiz');
+  renderQuestion();
+  startTimer();
+});
+
+document.getElementById('btn-yes').addEventListener('click', ()=>{
+  renderKey();
+  show('screen-key');
+});
+document.getElementById('btn-no').addEventListener('click', ()=>{
+  show('screen-start');
+});
+document.getElementById('btn-home').addEventListener('click', ()=>{
+  show('screen-start');
+});
+
+// กด Enter ในช่องเลขที่ = เริ่มสอบ
+document.getElementById('in-no').addEventListener('keydown', e=>{
+  if(e.key==='Enter') document.getElementById('btn-start').click();
+});
+</script>
+</body>
+</html>
